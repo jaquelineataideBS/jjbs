@@ -146,3 +146,28 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .public-settings-root { min-height: 100vh; }.settings-logo-preview { background: #111; border: 1px solid var(--line); display: block; height: 96px; margin-top: 12px; object-fit: contain; padding: 10px; width: 96px; }.booking-policy-copy { color: #8f877c; font-size: 10px; line-height: 1.6; margin: 12px 0 0 28px; }
 
 .admin-reschedule-row>td{padding:0 12px 14px!important}.admin-reschedule-panel{--home-accent:var(--gold);--home-paper:var(--paper);background:#11100d;border:1px solid var(--line);padding:20px}.admin-reschedule-heading{align-items:center;display:flex;justify-content:space-between;gap:20px}.admin-reschedule-heading span{color:var(--gold);font-size:9px;letter-spacing:.14em;text-transform:uppercase}.admin-reschedule-heading h3{color:var(--paper);font-size:21px;margin:6px 0 0}.admin-reschedule-panel .home-calendars{margin-top:14px}.admin-reschedule-panel .home-calendar{max-width:420px;padding:18px}.admin-reschedule-panel .home-calendar td{height:42px}.admin-reschedule-times{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.admin-reschedule-times .booking-time-option{background:transparent;border:1px solid rgba(255,255,255,.14);color:var(--paper);cursor:pointer;min-height:42px;min-width:72px}.admin-reschedule-times .booking-time-option:hover{border-color:var(--gold);color:var(--gold)}.admin-reschedule-panel>p{color:#aaa196;font-size:12px;margin:12px 0 0}
+.password-field { display: grid; gap: 8px; min-width: 0; }
+.password-field-control { position: relative; }
+.password-field .password-field-control input {
+  box-sizing: border-box;
+  padding-inline-end: 46px;
+  width: 100%;
+}
+.password-field-control input::-ms-reveal { display: none; }
+.password-field-control .password-field-toggle {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  color: #9b7b43;
+  cursor: pointer;
+  display: flex;
+  inset-block: 0;
+  inset-inline-end: 0;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  width: 44px;
+}
+.password-field-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.password-field-toggle:disabled { cursor: default; opacity: .55; }
