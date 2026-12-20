@@ -130,7 +130,7 @@ export default function FinanceManagement() {
   const [loadingMonth, setLoadingMonth] = useState(false);
   const [form, setForm] = useState<PaymentForm>(emptyForm);
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("outstanding");
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -170,6 +170,15 @@ export default function FinanceManagement() {
   const selectedAppointment = visibleAppointments.find(
     (item) => item.id === form.appointmentId,
   );
+  const outstandingAppointments = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase("pt-BR");
+    return visibleAppointments.filter((item) =>
+      item.appointmentDate.startsWith(month) &&
+      item.remainingCents > 0 &&
+      (!term || [item.clientName, item.serviceName, item.professionalName]
+        .some((value) => value?.toLocaleLowerCase("pt-BR").includes(term))),
+    );
+  }, [visibleAppointments, month, query]);
   const filteredTransactions = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("pt-BR");
     return (data?.transactions ?? []).filter(
@@ -205,6 +214,23 @@ export default function FinanceManagement() {
       paidAt: dateTimeLocal(transaction.paidAt),
       transactionReference: transaction.transactionReference ?? "",
       notes: transaction.notes ?? "",
+    });
+  }
+
+  function registerOutstanding(appointment: Appointment) {
+    revealEditor(".finance-form");
+    const pending = data?.transactions.find((transaction) =>
+      transaction.appointmentId === appointment.id && transaction.status === "pending",
+    );
+    if (pending) {
+      edit(pending);
+      return;
+    }
+    setForm({
+      ...emptyForm,
+      appointmentId: appointment.id,
+      amount: (appointment.remainingCents / 100).toFixed(2).replace(".", ","),
+      kind: appointment.paidCents > 0 ? "balance" : "full",
     });
   }
 
@@ -346,18 +372,38 @@ export default function FinanceManagement() {
 
             <div className="admin-panel finance-history">
               <div className="finance-toolbar">
-                <div><span>Histórico</span><h3>Lançamentos</h3></div>
+                <div><span>Pagamentos</span><h3>{statusFilter === "outstanding" ? "Valores em aberto" : "Histórico de lançamentos"}</h3></div>
                 <div className="finance-filters">
                   <input aria-label="Buscar lançamento" placeholder="Buscar cliente ou serviço" value={query} onChange={(event) => setQuery(event.target.value)} />
                   <select aria-label="Filtrar por status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-                    <option value="all">Todos os status</option>
+                    <option value="outstanding">Em aberto (não pagos e parciais)</option>
+                    <option value="all">Todos os lançamentos</option>
                     {Object.entries(statusLabels)
                       .filter(([value]) => value !== "cancelled")
                       .map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </div>
               </div>
-              {filteredTransactions.length ? (
+              {statusFilter === "outstanding" ? (
+                outstandingAppointments.length ? (
+                  <div className="finance-transaction-list">
+                    {outstandingAppointments.map((item) => (
+                      <article key={item.id}>
+                        <div>
+                          <span>{item.appointmentDate.split("-").reverse().join("/")}</span>
+                          <h4>{item.clientName}</h4>
+                          <p>{item.serviceName} · Pago {money(item.paidCents)}</p>
+                        </div>
+                        <div>
+                          <strong>{money(item.remainingCents)}</strong>
+                          <small>{item.paidCents > 0 ? "Parcialmente pago" : "Não pago"}</small>
+                          <button className="text-button" type="button" onClick={() => registerOutstanding(item)}>Registrar pagamento</button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : <p className="admin-empty-state">Nenhum pagamento em aberto neste mês.</p>
+              ) : filteredTransactions.length ? (
                 <div className="finance-transaction-list">
                   {filteredTransactions.map((item) => (
                     <article key={item.id}>
